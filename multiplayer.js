@@ -103,8 +103,6 @@
     function applyLocalPaint() {
       try {
         app.prefs.paints[state.carId] = myColor;
-        app.prefs.assist = 'off';
-        state.assist = 'off';
         state.autopilot = false;
         app.applyDesign();
       } catch {}
@@ -634,9 +632,8 @@
       const dt = Math.min(0.09, (now - lastTime) * 0.001);
       lastTime = now;
 
-      // Disable Strada auto-drive / steering assist
+      // Keep autopilot off without disabling steering/traction assist
       if (state.autopilot) state.autopilot = false;
-      if (state.assist !== 'off') state.assist = 'off';
 
       if (walking) {
         state.vel = 0;
