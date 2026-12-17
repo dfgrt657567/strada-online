@@ -609,14 +609,23 @@
     };
 
     let latestInjected = [];
+    const injectNearby = (st) => {
+      const clean = Array.isArray(st.nearby) ? st.nearby.filter((x) => !x.remote) : [];
+      if (latestInjected.length) {
+        st.nearby = clean.concat(latestInjected).sort((a, b) => Math.abs(a.d - st.d) - Math.abs(b.d - st.d));
+      } else {
+        st.nearby = clean;
+      }
+    };
+    const origStateUpdateTraffic = state.updateTraffic.bind(state);
+    state.updateTraffic = function (t) {
+      const res = origStateUpdateTraffic(t);
+      injectNearby(state);
+      return res;
+    };
     const origGameUpdateTraffic = game.updateTraffic.bind(game);
     game.updateTraffic = function (st, ...rest) {
-      if (Array.isArray(st.nearby)) {
-        const clean = st.nearby.filter((x) => !x.remote);
-        st.nearby = clean.concat(latestInjected);
-      } else {
-        st.nearby = latestInjected.slice();
-      }
+      injectNearby(st);
       return origGameUpdateTraffic(st, ...rest);
     };
 
@@ -748,7 +757,7 @@
           f.idleTime = moving ? 0 : f.idleTime + dt;
           if (f.idleTime < 120 && ridingId !== f.id) {
             if (!f.proxy) {
-              f.proxy = { remote: true, key: f.id, id: f.carId || 0, active: true, tint: f.color, design: [0, 0, 0], d: 0, l: 0, yaw: 0, speed: 0, steer: 0, brake: 0, lamps: 0, sign: 1, time: 0, travel: 0, visualRide: null };
+              f.proxy = { remote: true, key: f.id, id: f.carId || 0, active: true, tint: f.color, design: [0, 0, 0], d: 0, l: 0, yaw: 0, speed: 0, sideVel: 0, steer: 0, brake: 0, lamps: 0, sign: 1, time: 0, travel: 0, visualRide: null };
             }
             const p = f.proxy;
             p.id = f.carId || 0;
@@ -767,7 +776,7 @@
         }
         for (const pc of parkedCars.values()) {
           if (!pc.proxy) {
-            pc.proxy = { remote: true, key: pc.id, id: pc.carId || 0, active: true, tint: pc.color, design: [0, 0, 0], d: pc.d, l: pc.l, yaw: pc.yaw, speed: 0, steer: 0, brake: 0, lamps: 0, sign: 1, time: 0, travel: 0, visualRide: null };
+            pc.proxy = { remote: true, key: pc.id, id: pc.carId || 0, active: true, tint: pc.color, design: [0, 0, 0], d: pc.d, l: pc.l, yaw: pc.yaw, speed: 0, sideVel: 0, steer: 0, brake: 0, lamps: 0, sign: 1, time: 0, travel: 0, visualRide: null };
           }
           pc.proxy.time = now * 0.001;
           injected.push(pc.proxy);
