@@ -748,7 +748,7 @@
           f.idleTime = moving ? 0 : f.idleTime + dt;
           if (f.idleTime < 120 && ridingId !== f.id) {
             if (!f.proxy) {
-              f.proxy = { remote: true, key: f.id, id: f.carId || 0, active: true, tint: f.color, design: [0, 0, 0], d: 0, l: 0, yaw: 0, speed: 0, steer: 0, brake: 0, lamps: 0, sign: 1, time: 0, travel: 0, visualRide: 0 };
+              f.proxy = { remote: true, key: f.id, id: f.carId || 0, active: true, tint: f.color, design: [0, 0, 0], d: 0, l: 0, yaw: 0, speed: 0, steer: 0, brake: 0, lamps: 0, sign: 1, time: 0, travel: 0, visualRide: null };
             }
             const p = f.proxy;
             p.id = f.carId || 0;
@@ -767,7 +767,7 @@
         }
         for (const pc of parkedCars.values()) {
           if (!pc.proxy) {
-            pc.proxy = { remote: true, key: pc.id, id: pc.carId || 0, active: true, tint: pc.color, design: [0, 0, 0], d: pc.d, l: pc.l, yaw: pc.yaw, speed: 0, steer: 0, brake: 0, lamps: 0, sign: 1, time: 0, travel: 0, visualRide: 0 };
+            pc.proxy = { remote: true, key: pc.id, id: pc.carId || 0, active: true, tint: pc.color, design: [0, 0, 0], d: pc.d, l: pc.l, yaw: pc.yaw, speed: 0, steer: 0, brake: 0, lamps: 0, sign: 1, time: 0, travel: 0, visualRide: null };
           }
           pc.proxy.time = now * 0.001;
           injected.push(pc.proxy);
