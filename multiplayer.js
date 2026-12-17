@@ -89,6 +89,20 @@
     const hooks = window.__strada;
     window.__freeRoam = true;
 
+    // Prevent mouse clicks on the side from triggering or sticking touch pedals ([data-hold])
+    if (app.input?.deck?.begin) {
+      const origDeckBegin = app.input.deck.begin.bind(app.input.deck);
+      app.input.deck.begin = function (ev, node) {
+        if (ev?.pointerType === 'mouse') return;
+        return origDeckBegin(ev, node);
+      };
+    }
+    window.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'mouse' && app.input?.deck?.active?.size) {
+        app.input.deck.active.clear();
+      }
+    });
+
     injectStyles();
 
     const saved = (() => {
