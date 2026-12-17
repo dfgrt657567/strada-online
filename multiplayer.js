@@ -479,7 +479,6 @@
           }
           if (!entered) toast('Walk closer to a car (or press V to spawn new car)');
         }
-      }
       } else if (k === 'KeyE') {
         e.stopImmediatePropagation();
         if (ridingId) { ridingId = null; toast('Exited ride'); renderPanel(); return; }
