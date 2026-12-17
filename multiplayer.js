@@ -103,6 +103,11 @@
     function applyLocalPaint() {
       try {
         app.prefs.paints[state.carId] = myColor;
+        if (app.prefs.assist === 'off') {
+          app.prefs.assist = 'tour';
+          app.applyPrefs();
+          app.save();
+        }
         state.autopilot = false;
         app.applyDesign();
       } catch {}
@@ -434,13 +439,13 @@
       if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
       if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'SELECT') return;
       const k = e.code;
-      if (k === 'KeyO') { panel.hidden = !panel.hidden; if (!panel.hidden) renderPanel(); }
-      else if (k === 'KeyT') { e.preventDefault(); chatBar.hidden = false; chatIn.focus(); }
-      else if (k === 'KeyG') { playHorn(); send({ type: 'horn' }); }
-      else if (k === 'KeyV') {
-        spawnExtraCar();
-      }
+      if (k === 'KeyO') { e.stopImmediatePropagation(); panel.hidden = !panel.hidden; if (!panel.hidden) renderPanel(); }
+      else if (k === 'KeyT') { e.preventDefault(); e.stopImmediatePropagation(); chatBar.hidden = false; chatIn.focus(); }
+      else if (k === 'KeyG') { e.stopImmediatePropagation(); playHorn(); send({ type: 'horn' }); }
+      else if (k === 'KeyV') { e.stopImmediatePropagation(); spawnExtraCar(); }
+      else if (k === 'KeyN') { e.stopImmediatePropagation(); myNeon = myNeon ? '' : '#00e5ff'; saveProfile(); sendProfile(); toast('Neon: ' + (myNeon ? 'ON' : 'OFF')); renderPanel(); }
       else if (k === 'KeyF') {
+        e.stopImmediatePropagation();
         if (!walking) {
           if (Math.abs(state.kmh || 0) > 12) { toast('Slow down to exit car!'); return; }
           walking = true;
@@ -475,8 +480,8 @@
           if (!entered) toast('Walk closer to a car (or press V to spawn new car)');
         }
       }
-      else if (k === 'KeyN') { myNeon = myNeon ? '' : '#00e5ff'; saveProfile(); sendProfile(); toast('Neon: ' + (myNeon ? 'ON' : 'OFF')); renderPanel(); }
-      else if (k === 'KeyE') {
+      } else if (k === 'KeyE') {
+        e.stopImmediatePropagation();
         if (ridingId) { ridingId = null; toast('Exited ride'); renderPanel(); return; }
         let best = null, bestD = 12;
         for (const f of remotes.values()) {
@@ -485,6 +490,7 @@
         }
         if (best) { ridingId = best.id; toast('Riding with ' + best.name + ' (Press E to exit)'); renderPanel(); }
       } else if (k === 'Digit1' || k === 'Digit2' || k === 'Digit3' || k === 'Digit4') {
+        e.stopImmediatePropagation();
         const msg = EMOTES[+k.slice(-1)];
         if (msg) { toast(myName + ': ' + msg, 2.5); send({ type: 'chat', text: msg }); }
       } else if (k === 'KeyC') {
@@ -492,7 +498,7 @@
         inYaw = 0;
         inPitch = 0;
       }
-    });
+    }, true);
 
     // 360° Mouse Drag 3D Orbit Camera + Interior Cockpit Look + Walk Mode + Scroll Zoom
     let orbitActive = false, dragging = false, lastX = 0, lastY = 0;
