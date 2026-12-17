@@ -342,7 +342,7 @@
             });
           }
           for (const c of m.parkedCars || []) parkedCars.set(c.id, { ...c, createdAt: c.lastUsed || Date.now() });
-          if (typeof m.weather === 'number' && hooks?.setWeather) hooks.setWeather(m.weather);
+          if (typeof m.weather === 'number') { app.prefs.weather = m.weather % 4; app.applyPrefs(); app.invalidate(); }
           toast('Online! Press O (or click top-right) for Cars, Name & Friends', 4);
           updatePill(); renderPanel();
         } else if (m.type === 'player_join') {
@@ -378,8 +378,10 @@
             renderPanel();
           }
         } else if (m.type === 'weather') {
-          if (typeof m.weather === 'number' && hooks?.setWeather) {
-            hooks.setWeather(m.weather);
+          if (typeof m.weather === 'number') {
+            app.prefs.weather = m.weather % 4;
+            app.applyPrefs();
+            app.invalidate();
             toast((m.by || 'Server') + ' changed weather', 2.5);
           }
         } else if (m.type === 'chat') {
